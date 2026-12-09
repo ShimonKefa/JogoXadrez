@@ -27,6 +27,7 @@ namespace jogoXadrez.Xadrez
         private void ColocarPecas()
         {
             //peoes pretos
+            /*
             tab.ColocarPeca(new Peao(Cor.Preto, tab) , new posicaoXadrez('a', 7).ToPosicao());
             tab.ColocarPeca(new Peao(Cor.Preto, tab) , new posicaoXadrez('b', 7).ToPosicao());
             tab.ColocarPeca(new Peao(Cor.Preto, tab) , new posicaoXadrez('c', 7).ToPosicao());
@@ -35,15 +36,16 @@ namespace jogoXadrez.Xadrez
             tab.ColocarPeca(new Peao(Cor.Preto, tab) , new posicaoXadrez('f', 7).ToPosicao());
             tab.ColocarPeca(new Peao(Cor.Preto, tab) , new posicaoXadrez('g', 7).ToPosicao());
             tab.ColocarPeca(new Peao(Cor.Preto, tab) , new posicaoXadrez('h', 7).ToPosicao());
-
+            */  
             //torres Pretas
             tab.ColocarPeca(new Torre(Cor.Preto, tab) , new posicaoXadrez('a', 8).ToPosicao());
             tab.ColocarPeca(new Torre(Cor.Preto, tab) , new posicaoXadrez('h', 8).ToPosicao());
 
             //Cavalos Pretos
+            /*
             tab.ColocarPeca(new Cavalo(Cor.Preto, tab) , new posicaoXadrez('b', 8).ToPosicao());
             tab.ColocarPeca(new Cavalo(Cor.Preto, tab) , new posicaoXadrez('g', 8).ToPosicao());
-
+            */
             //Bispos Pretos
             tab.ColocarPeca(new Bispo(Cor.Preto, tab) , new posicaoXadrez('c', 8).ToPosicao());
             tab.ColocarPeca(new Bispo(Cor.Preto, tab) , new posicaoXadrez('f', 8).ToPosicao());
@@ -61,6 +63,7 @@ namespace jogoXadrez.Xadrez
             tab.ColocarPeca(new Bispo(Cor.Branco, tab) , new posicaoXadrez('f', 1).ToPosicao());
 
             //Cavalos Brancos
+            /*
             tab.ColocarPeca(new Cavalo(Cor.Branco, tab) , new posicaoXadrez('b', 1).ToPosicao());
             tab.ColocarPeca(new Cavalo(Cor.Branco, tab) , new posicaoXadrez('g', 1).ToPosicao());
 
@@ -73,7 +76,7 @@ namespace jogoXadrez.Xadrez
             tab.ColocarPeca(new Peao(Cor.Branco, tab) , new posicaoXadrez('f', 2).ToPosicao());
             tab.ColocarPeca(new Peao(Cor.Branco, tab) , new posicaoXadrez('g', 2).ToPosicao());
             tab.ColocarPeca(new Peao(Cor.Branco, tab) , new posicaoXadrez('h', 2).ToPosicao());
-
+            */
             //torres brancas
             tab.ColocarPeca(new Torre(Cor.Branco, tab) , new posicaoXadrez('a', 1).ToPosicao());
             tab.ColocarPeca(new Torre(Cor.Branco, tab) , new posicaoXadrez('h', 1).ToPosicao());

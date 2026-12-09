@@ -18,6 +18,11 @@ namespace jogoXadrez{
                     System.Console.Write("origem: ");
                     Posicao origem = tela.LerPosicaoXadrez().ToPosicao();
 
+                    bool[,] posicoesPossiveis = part.tab.peca(origem).MovimentosPossiveis();
+
+                    Console.Clear();
+                    tela.PrintTab(part.tab, posicoesPossiveis);
+
                     System.Console.Write("destino: ");
                     Posicao destino = tela.LerPosicaoXadrez().ToPosicao();    
 

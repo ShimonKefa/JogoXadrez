@@ -20,10 +20,34 @@ namespace jogoXadrez.Tela
                     }
                     else
                     {
-                        tela.ImprimirPeca(tab.p(i,j));
-                    System.Console.Write(" ");
+                        tela.ImprimirPeca(tab.p(i, j));
                     }
-                    
+                }
+                System.Console.WriteLine();
+            }
+            System.Console.WriteLine("  A B C D E F G H");
+        }
+
+         public static void PrintTab(tabuleiro tab, bool[,] posicoesPossiveis)
+        {
+            ConsoleColor fundoOriginal = Console.BackgroundColor;
+            ConsoleColor fundoAlterado = ConsoleColor.DarkMagenta;
+            for (int i = 0; i < tab.Linhas; i++)
+            {
+                System.Console.Write(8 - i + " ");
+                for (int j = 0; j < tab.Colunas; j++)
+                {
+                    //imprime a peça na linha i e coluna j
+                    if (posicoesPossiveis[i, j])
+                    {
+                        Console.BackgroundColor = fundoAlterado;
+                    }
+                    else
+                    {
+                        Console.BackgroundColor = fundoOriginal;
+                    }
+                    tela.ImprimirPeca(tab.p(i, j));
+                    Console.BackgroundColor = fundoOriginal;
                 }
                 System.Console.WriteLine();
             }
@@ -32,17 +56,24 @@ namespace jogoXadrez.Tela
 
         public static void ImprimirPeca(Peca peca)
         {
-            if(peca.cor == Cor.Branco)
+            if (peca == null)
             {
-                System.Console.Write(peca);
+                System.Console.Write("- ");
             }
-
             else
             {
-                ConsoleColor aux = Console.ForegroundColor;
-                Console.ForegroundColor = ConsoleColor.Yellow;
-                System.Console.Write(peca);
-                Console.ForegroundColor = aux;                
+                if (peca.cor == Cor.Branco)
+                {
+                    System.Console.Write(peca);
+                }
+                else
+                {
+                    ConsoleColor aux = Console.ForegroundColor;
+                    Console.ForegroundColor = ConsoleColor.Yellow;
+                    System.Console.Write(peca);
+                    Console.ForegroundColor = aux;
+                }
+                System.Console.Write(" ");
             }
         }
 
@@ -50,9 +81,8 @@ namespace jogoXadrez.Tela
         {
             string s = Console.ReadLine();
             char coluna = s[0];
-            int linha = int.Parse(s[1]+ "");
+            int linha = int.Parse(s[1] + "");
             return new posicaoXadrez(coluna, linha);
-            
         }
     }
 }
