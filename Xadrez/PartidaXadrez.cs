@@ -1,12 +1,13 @@
 using jogoXadrez.Tabuleiro;
 using jogoXadrez.Tela;
+using jogoXadrez.Exceptions;
 namespace jogoXadrez.Xadrez
 {
     public class PartidaXadrez
     {
         public tabuleiro tab {get; private set;}
-        private int Turno;
-        private Cor JogadorAtual;
+        public int Turno {get; private set;}
+        public Cor JogadorAtual {get; private set;}
         public bool Terminada {get; private set;}
         public PartidaXadrez()
         {
@@ -23,7 +24,46 @@ namespace jogoXadrez.Xadrez
             tab.RetirarPeca(destino);
             tab.ColocarPeca(p, destino);
         }
+        public void ValidarPosOrigem(Posicao pos)
+        {
+            if(tab.peca(pos) == null)
+            {
+                throw new tabsException("Origem inválida");
+            }
+            if(JogadorAtual != tab.peca(pos).cor)
+            {
+                throw new tabsException("A peça escolida não é sua");
+            }
+            if (!tab.peca(pos).existeMovimentosPossiveis())
+            {
+                throw new tabsException("Movimentos inválidos");
+            }
+        }
+        public void ValidarPosDestino(Posicao destino, Posicao origem)
+        {
+            if (!tab.peca(origem).podeMoverPara(destino))
+            {
+                throw new tabsException("Movimentos inválidos");
+            }
+        }
 
+        public void RealizaJogada(Posicao origem, Posicao destino)
+        {
+            execMovimento(origem, destino);
+            Turno++;
+            mudaJogador();            
+        }
+        private void mudaJogador()
+        {
+            if(JogadorAtual == Cor.Branco)
+            {
+                JogadorAtual = Cor.Preto;
+            }
+            else
+            {
+                JogadorAtual = Cor.Branco;
+            }
+        }
         private void ColocarPecas()
         {
             //peoes pretos

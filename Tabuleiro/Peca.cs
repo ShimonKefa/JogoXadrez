@@ -1,3 +1,5 @@
+using System.Runtime.InteropServices;
+
 namespace jogoXadrez.Tabuleiro
 {
     public abstract class Peca
@@ -12,6 +14,25 @@ namespace jogoXadrez.Tabuleiro
         public Peca()
         {
             
+        }
+        public bool existeMovimentosPossiveis()
+        {
+            bool[,] mat = MovimentosPossiveis();
+            for(int i = 0; i < tab.Linhas; i++)
+            {
+                for(int j = 0; j < tab.Colunas; j++)
+                {
+                    if (mat[i, j])
+                    {
+                        return true;
+                    }
+                }
+            }
+            return false;
+        }
+        public bool podeMoverPara(Posicao pos)
+        {
+            return MovimentosPossiveis()[pos.Linha, pos.Coluna];
         }
 
         public Peca(Cor cor, tabuleiro tab)

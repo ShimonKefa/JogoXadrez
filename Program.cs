@@ -11,22 +11,33 @@ namespace jogoXadrez{
             PartidaXadrez part = new PartidaXadrez();
                 while (!part.Terminada)
                 {
-                    Console.Clear();
+                    try
+                    {
+                        Console.Clear();
                     tela.PrintTab(part.tab);
-
+                    Console.WriteLine($"Turno {part.Turno}");
+                    Console.WriteLine($"Aguardando jogada: {part.JogadorAtual}");
                     System.Console.WriteLine();
                     System.Console.Write("origem: ");
                     Posicao origem = tela.LerPosicaoXadrez().ToPosicao();
-
+                    part.ValidarPosOrigem(origem);    
+                    
                     bool[,] posicoesPossiveis = part.tab.peca(origem).MovimentosPossiveis();
 
                     Console.Clear();
                     tela.PrintTab(part.tab, posicoesPossiveis);
 
                     System.Console.Write("destino: ");
-                    Posicao destino = tela.LerPosicaoXadrez().ToPosicao();    
+                    Posicao destino = tela.LerPosicaoXadrez().ToPosicao();
+                    part.ValidarPosDestino(destino, origem);
 
-                    part.execMovimento(origem, destino);
+                    part.RealizaJogada(origem, destino);
+                    
+                    }
+                    catch(tabsException ex)
+                    {
+                        System.Console.WriteLine(ex.Message);
+                    }
                 }
             
             }
