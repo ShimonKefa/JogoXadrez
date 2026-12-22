@@ -13,10 +13,8 @@ namespace jogoXadrez{
                 {
                     try
                     {
-                        Console.Clear();
-                    tela.PrintTab(part.tab);
-                    Console.WriteLine($"Turno {part.Turno}");
-                    Console.WriteLine($"Aguardando jogada: {part.JogadorAtual}");
+                    Console.Clear();
+                    tela.ImprimirPartida(part);
                     System.Console.WriteLine();
                     System.Console.Write("origem: ");
                     Posicao origem = tela.LerPosicaoXadrez().ToPosicao();

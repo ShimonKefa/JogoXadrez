@@ -28,7 +28,7 @@ namespace jogoXadrez.Xadrez
         {
             Peca p = tab.RetirarPeca(origem);
             p.IncrementaQTDEMov();
-            tab.RetirarPeca(destino);
+            //tab.RetirarPeca(destino);
             Peca pCap = tab.RetirarPeca(destino);
             tab.ColocarPeca(p, destino);
             if(pCap != null)

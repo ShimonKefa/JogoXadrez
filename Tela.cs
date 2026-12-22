@@ -1,11 +1,13 @@
 using System.Text.Json;
 using jogoXadrez.Tabuleiro;
 using jogoXadrez.Xadrez;
+using System.Collections.Generic;
 
 namespace jogoXadrez.Tela
 {
     public class tela
     {
+
         public static void PrintTab(tabuleiro tab)
         {
             for (int i = 0; i < tab.Linhas; i++)
@@ -75,6 +77,39 @@ namespace jogoXadrez.Tela
                 }
                 System.Console.Write(" ");
             }
+        }
+
+        public static void ImprimirPartida(PartidaXadrez part)
+        {
+                    PrintTab(part.tab);
+                    ImprimirPecasCapturadas(part);
+                    Console.WriteLine($"Turno {part.Turno}");
+                    Console.WriteLine($"Aguardando jogada: {part.JogadorAtual}");
+        }
+        public static void ImprimirPecasCapturadas(PartidaXadrez part)
+        {
+            Console.WriteLine("Pecas Capturadas");
+            Console.Write("Branca: ");
+            ConsoleColor aux = Console.ForegroundColor;
+            Console.ForegroundColor = ConsoleColor.Yellow;
+            ImrpimirConjunto(part.pecasCapturadas(Cor.Branco));
+            Console.ForegroundColor = aux;
+            Console.WriteLine();
+            Console.Write("Pretas: ");
+             ConsoleColor aux1 = Console.ForegroundColor;
+            Console.ForegroundColor = ConsoleColor.Yellow;
+            ImrpimirConjunto(part.pecasCapturadas(Cor.Preto));
+            Console.ForegroundColor = aux1;
+            Console.WriteLine();
+        }
+        public static void ImrpimirConjunto(HashSet<Peca> Conjunto)
+        {
+            Console.Write("[");
+            foreach(Peca x in Conjunto)
+            {
+                Console.Write(x + " ");
+            }
+            Console.Write("]");
         }
 
         public static posicaoXadrez LerPosicaoXadrez()

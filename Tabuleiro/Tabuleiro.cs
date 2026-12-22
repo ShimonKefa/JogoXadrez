@@ -66,7 +66,6 @@ namespace jogoXadrez.Tabuleiro
             }
             return true;
         }
-
         public void ValidatePos(Posicao pos)
         {
             if (!PosicaoValidada(pos))
