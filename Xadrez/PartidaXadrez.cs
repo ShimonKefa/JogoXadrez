@@ -1,6 +1,8 @@
 using jogoXadrez.Tabuleiro;
 using jogoXadrez.Tela;
 using jogoXadrez.Exceptions;
+using System.Collections.Generic;
+using System.Net.Http.Headers;
 namespace jogoXadrez.Xadrez
 {
     public class PartidaXadrez
@@ -9,20 +11,30 @@ namespace jogoXadrez.Xadrez
         public int Turno {get; private set;}
         public Cor JogadorAtual {get; private set;}
         public bool Terminada {get; private set;}
+        private HashSet<Peca> Pecas;
+        private HashSet<Peca> Capturadas;
         public PartidaXadrez()
         {
             tab = new  tabuleiro(8, 8);
             Turno = 1;
             JogadorAtual = Cor.Branco;
             Terminada = false;
+            Pecas = new HashSet<Peca>();
+            Capturadas = new HashSet<Peca>();
             ColocarPecas();
         }
 
         public void execMovimento(Posicao origem, Posicao destino)
         {
             Peca p = tab.RetirarPeca(origem);
+            p.IncrementaQTDEMov();
             tab.RetirarPeca(destino);
+            Peca pCap = tab.RetirarPeca(destino);
             tab.ColocarPeca(p, destino);
+            if(pCap != null)
+            {
+                Capturadas.Add(pCap);
+            }
         }
         public void ValidarPosOrigem(Posicao pos)
         {
@@ -64,62 +76,54 @@ namespace jogoXadrez.Xadrez
                 JogadorAtual = Cor.Branco;
             }
         }
+        public void colocarNovaPeca(char col, int lin, Peca peca)
+        {
+            tab.ColocarPeca(peca, new posicaoXadrez(col, lin).ToPosicao());
+            Pecas.Add(peca);
+        }
+        public HashSet<Peca> pecasCapturadas(Cor cor)
+        {
+            HashSet<Peca> aux = new HashSet<Peca>();
+            foreach(Peca x in Capturadas)
+            {
+                if(x.cor == cor)
+                {
+                    aux.Add(x);
+                }
+            }
+            return aux;
+        }
+
+        public HashSet<Peca> pecasAtivas(Cor cor)
+        {
+            HashSet<Peca> aux = new HashSet<Peca>();
+            foreach(Peca x in Capturadas)
+            {
+                if(x.cor == cor)
+                {
+                    aux.Add(x);
+                }
+            }
+            aux.ExceptWith(pecasCapturadas(cor));
+            return aux;
+        }
         private void ColocarPecas()
         {
-            //peoes pretos
-            /*
-            tab.ColocarPeca(new Peao(Cor.Preto, tab) , new posicaoXadrez('a', 7).ToPosicao());
-            tab.ColocarPeca(new Peao(Cor.Preto, tab) , new posicaoXadrez('b', 7).ToPosicao());
-            tab.ColocarPeca(new Peao(Cor.Preto, tab) , new posicaoXadrez('c', 7).ToPosicao());
-            tab.ColocarPeca(new Peao(Cor.Preto, tab) , new posicaoXadrez('d', 7).ToPosicao());
-            tab.ColocarPeca(new Peao(Cor.Preto, tab) , new posicaoXadrez('e', 7).ToPosicao());
-            tab.ColocarPeca(new Peao(Cor.Preto, tab) , new posicaoXadrez('f', 7).ToPosicao());
-            tab.ColocarPeca(new Peao(Cor.Preto, tab) , new posicaoXadrez('g', 7).ToPosicao());
-            tab.ColocarPeca(new Peao(Cor.Preto, tab) , new posicaoXadrez('h', 7).ToPosicao());
-            */  
-            //torres Pretas
-            tab.ColocarPeca(new Torre(Cor.Preto, tab) , new posicaoXadrez('a', 8).ToPosicao());
-            tab.ColocarPeca(new Torre(Cor.Preto, tab) , new posicaoXadrez('h', 8).ToPosicao());
+              // Peças brancas
+            colocarNovaPeca('c', 1, new Torre(Cor.Branco, tab));
+            colocarNovaPeca('c', 2, new Torre(Cor.Branco, tab));
+            colocarNovaPeca('d', 2, new Torre(Cor.Branco, tab));
+            colocarNovaPeca('e', 2, new Torre(Cor.Branco, tab));
+            colocarNovaPeca('e', 1, new Torre(Cor.Branco, tab));
+            colocarNovaPeca('d', 1, new Rei(Cor.Branco, tab));
 
-            //Cavalos Pretos
-            /*
-            tab.ColocarPeca(new Cavalo(Cor.Preto, tab) , new posicaoXadrez('b', 8).ToPosicao());
-            tab.ColocarPeca(new Cavalo(Cor.Preto, tab) , new posicaoXadrez('g', 8).ToPosicao());
-            */
-            //Bispos Pretos
-            tab.ColocarPeca(new Bispo(Cor.Preto, tab) , new posicaoXadrez('c', 8).ToPosicao());
-            tab.ColocarPeca(new Bispo(Cor.Preto, tab) , new posicaoXadrez('f', 8).ToPosicao());
-
-            //rainha
-            tab.ColocarPeca(new Rainha(Cor.Branco, tab), new posicaoXadrez('d', 1).ToPosicao());
-            tab.ColocarPeca(new Rainha(Cor.Preto, tab), new posicaoXadrez('d', 8).ToPosicao());
-            
-            //rei 
-            tab.ColocarPeca(new Rei(Cor.Branco, tab), new posicaoXadrez('e', 1).ToPosicao());
-            tab.ColocarPeca(new Rei(Cor.Preto, tab), new posicaoXadrez('e', 8).ToPosicao());
-
-            //Bispos Brancos
-            tab.ColocarPeca(new Bispo(Cor.Branco, tab) , new posicaoXadrez('c', 1).ToPosicao());
-            tab.ColocarPeca(new Bispo(Cor.Branco, tab) , new posicaoXadrez('f', 1).ToPosicao());
-
-            //Cavalos Brancos
-            /*
-            tab.ColocarPeca(new Cavalo(Cor.Branco, tab) , new posicaoXadrez('b', 1).ToPosicao());
-            tab.ColocarPeca(new Cavalo(Cor.Branco, tab) , new posicaoXadrez('g', 1).ToPosicao());
-
-            //peoes Brancos
-            tab.ColocarPeca(new Peao(Cor.Branco, tab) , new posicaoXadrez('a', 2).ToPosicao());
-            tab.ColocarPeca(new Peao(Cor.Branco, tab) , new posicaoXadrez('b', 2).ToPosicao());
-            tab.ColocarPeca(new Peao(Cor.Branco, tab) , new posicaoXadrez('c', 2).ToPosicao());
-            tab.ColocarPeca(new Peao(Cor.Branco, tab) , new posicaoXadrez('d', 2).ToPosicao());
-            tab.ColocarPeca(new Peao(Cor.Branco, tab) , new posicaoXadrez('e', 2).ToPosicao());
-            tab.ColocarPeca(new Peao(Cor.Branco, tab) , new posicaoXadrez('f', 2).ToPosicao());
-            tab.ColocarPeca(new Peao(Cor.Branco, tab) , new posicaoXadrez('g', 2).ToPosicao());
-            tab.ColocarPeca(new Peao(Cor.Branco, tab) , new posicaoXadrez('h', 2).ToPosicao());
-            */
-            //torres brancas
-            tab.ColocarPeca(new Torre(Cor.Branco, tab) , new posicaoXadrez('a', 1).ToPosicao());
-            tab.ColocarPeca(new Torre(Cor.Branco, tab) , new posicaoXadrez('h', 1).ToPosicao());
+            // Peças pretas
+            colocarNovaPeca('c', 7, new Torre(Cor.Preto, tab));
+            colocarNovaPeca('c', 8, new Torre(Cor.Preto, tab));
+            colocarNovaPeca('d', 7, new Torre(Cor.Preto, tab));
+            colocarNovaPeca('e', 7, new Torre(Cor.Preto, tab));
+            colocarNovaPeca('e', 8, new Torre(Cor.Preto, tab));
+            colocarNovaPeca('d', 8, new Rei(Cor.Preto, tab));
         }
 
     }
