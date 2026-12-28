@@ -85,6 +85,9 @@ namespace jogoXadrez.Tela
                     ImprimirPecasCapturadas(part);
                     Console.WriteLine($"Turno {part.Turno}");
                     Console.WriteLine($"Aguardando jogada: {part.JogadorAtual}");
+                    if(part.Xeque){
+                        System.Console.WriteLine("XEQUE");
+                    }
         }
         public static void ImprimirPecasCapturadas(PartidaXadrez part)
         {

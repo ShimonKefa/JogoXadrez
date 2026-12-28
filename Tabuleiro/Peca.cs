@@ -47,6 +47,11 @@ namespace jogoXadrez.Tabuleiro
         {
             QtdeMov++;
         }
+        
+        public void DecrementaMov()
+        {
+            QtdeMov--;
+        }
 
         
     }

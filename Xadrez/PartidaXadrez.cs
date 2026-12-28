@@ -13,6 +13,7 @@ namespace jogoXadrez.Xadrez
         public bool Terminada {get; private set;}
         private HashSet<Peca> Pecas;
         private HashSet<Peca> Capturadas;
+        public bool Xeque {get; private set;}
         public PartidaXadrez()
         {
             tab = new  tabuleiro(8, 8);
@@ -24,7 +25,7 @@ namespace jogoXadrez.Xadrez
             ColocarPecas();
         }
 
-        public void execMovimento(Posicao origem, Posicao destino)
+        public Peca execMovimento(Posicao origem, Posicao destino)
         {
             Peca p = tab.RetirarPeca(origem);
             p.IncrementaQTDEMov();
@@ -35,6 +36,7 @@ namespace jogoXadrez.Xadrez
             {
                 Capturadas.Add(pCap);
             }
+            return pCap;
         }
         public void ValidarPosOrigem(Posicao pos)
         {
@@ -61,10 +63,37 @@ namespace jogoXadrez.Xadrez
 
         public void RealizaJogada(Posicao origem, Posicao destino)
         {
-            execMovimento(origem, destino);
+            Peca pCap = execMovimento(origem, destino);
+            
+            if (EstaEmXeque(JogadorAtual))
+            {
+                desfazMoviento(origem, destino, pCap);  
+                throw new tabsException("você se colocou em Xeque");
+            }
+            if (EstaEmXeque(adversaria(JogadorAtual)))
+            {
+                Xeque = true;
+            }
+            else
+            {
+                Xeque = false;
+            }
             Turno++;
-            mudaJogador();            
+            mudaJogador();
+
         }
+        public void desfazMoviento(Posicao origem, Posicao destino, Peca pCap)
+        {
+           Peca p = tab.RetirarPeca(destino);
+           p.DecrementaMov();
+           if(pCap != null)
+            {
+                tab.ColocarPeca(pCap, destino);
+                Capturadas.Remove(pCap);    
+            }
+            tab.ColocarPeca(p, origem);
+        }
+
         private void mudaJogador()
         {
             if(JogadorAtual == Cor.Branco)
@@ -97,7 +126,7 @@ namespace jogoXadrez.Xadrez
         public HashSet<Peca> pecasAtivas(Cor cor)
         {
             HashSet<Peca> aux = new HashSet<Peca>();
-            foreach(Peca x in Capturadas)
+            foreach(Peca x in Pecas)
             {
                 if(x.cor == cor)
                 {
@@ -107,6 +136,48 @@ namespace jogoXadrez.Xadrez
             aux.ExceptWith(pecasCapturadas(cor));
             return aux;
         }
+
+        private Cor adversaria(Cor cor)
+        {
+            if(cor == Cor.Branco)
+            {
+                return Cor.Preto;
+            }
+            else
+            {
+                return Cor.Branco;
+            }
+        }
+        private Peca rei(Cor cor)
+        {
+            foreach(Peca x in pecasAtivas(cor))
+            {
+                //utiliza-se o IS para avaliar quando uma variável de uma super-classe é uma instância de uma subclasse
+                if(x is Rei)
+                {
+                    return x;
+                }
+            }
+            return null;
+        }
+        public bool EstaEmXeque(Cor cor )
+        {
+            Peca r = rei(cor);
+            if(r == null)
+            {
+                 throw new tabsException("Não tem rei da cor " + cor + " no tabuleiro!");
+            }
+            foreach(Peca x in pecasAtivas(adversaria(cor)))
+            {
+                bool[,] mat = x.MovimentosPossiveis();
+                if(mat[r.posicao.Linha, r.posicao.Coluna])
+                {
+                    return true;
+                }
+            }
+            return false;
+        }
+
         private void ColocarPecas()
         {
               // Peças brancas
