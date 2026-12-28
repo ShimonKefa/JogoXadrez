@@ -3,6 +3,7 @@ using jogoXadrez.Tela;
 using jogoXadrez.Exceptions;
 using System.Collections.Generic;
 using System.Net.Http.Headers;
+using System.Data.SqlTypes;
 namespace jogoXadrez.Xadrez
 {
     public class PartidaXadrez
@@ -78,8 +79,16 @@ namespace jogoXadrez.Xadrez
             {
                 Xeque = false;
             }
-            Turno++;
-            mudaJogador();
+            if (TesteXequeMate(adversaria(JogadorAtual)))
+            {
+                Terminada = true;
+            }
+            else
+            {
+                Turno++;
+                mudaJogador();
+            }
+            
 
         }
         public void desfazMoviento(Posicao origem, Posicao destino, Peca pCap)
@@ -176,6 +185,36 @@ namespace jogoXadrez.Xadrez
                 }
             }
             return false;
+        }
+        public bool TesteXequeMate(Cor cor)
+        {
+            if (!EstaEmXeque(cor))
+            {
+                return false;
+            }
+            foreach(Peca x in pecasAtivas(cor))
+            {
+                bool[,] mat = x.MovimentosPossiveis();
+                for(int i = 0; i < tab.Linhas; i++)
+                {
+                    for(int j = 0; j < tab.Colunas; j++)
+                    {
+                       if(mat[i,j])
+                        {
+                            Posicao origem = x.posicao;
+                            Posicao destino = new Posicao(i,j);
+                            Peca pcap = execMovimento(origem, destino);
+                            bool testeXeque = EstaEmXeque(cor);
+                            desfazMoviento(origem, destino, pcap);
+                            if (!testeXeque)
+                            {
+                                return false;
+                            }
+                        }
+                    }
+                }
+            }
+            return true;
         }
 
         private void ColocarPecas()
