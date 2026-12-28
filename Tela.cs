@@ -1,4 +1,5 @@
-using System.Text.Json;
+
+using jogoXadrez.Exceptions;
 using jogoXadrez.Tabuleiro;
 using jogoXadrez.Xadrez;
 using System.Collections.Generic;
@@ -103,7 +104,7 @@ namespace jogoXadrez.Tela
             Console.WriteLine("Pecas Capturadas");
             Console.Write("Branca: ");
             ConsoleColor aux = Console.ForegroundColor;
-            Console.ForegroundColor = ConsoleColor.Yellow;
+            Console.ForegroundColor = ConsoleColor.White;
             ImrpimirConjunto(part.pecasCapturadas(Cor.Branco));
             Console.ForegroundColor = aux;
             Console.WriteLine();
@@ -126,10 +127,11 @@ namespace jogoXadrez.Tela
 
         public static posicaoXadrez LerPosicaoXadrez()
         {
-            string s = Console.ReadLine();
-            char coluna = s[0];
-            int linha = int.Parse(s[1] + "");
-            return new posicaoXadrez(coluna, linha);
+            string s = Console.ReadLine() ?? throw new System.IO.EndOfStreamException();
+            s = s.Trim().ToLowerInvariant();
+            if (s.Length != 2 || s[0] < 'a' || s[0] > 'h' || s[1] < '1' || s[1] > '8')
+                throw new tabsException("Use uma casa de a1 a h8.");
+            return new posicaoXadrez(s[0], s[1] - '0');
         }
     }
 }

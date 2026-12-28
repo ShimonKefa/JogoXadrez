@@ -1,82 +1,35 @@
+using System;
 using jogoXadrez.Tabuleiro;
 
-namespace jogoXadrez.Xadrez
+namespace jogoXadrez.Xadrez;
+
+public class Torre : Peca
 {
-    public class Torre : Peca
+    public Torre(Cor cor, tabuleiro tab) : base(cor, tab)
     {
+    }
 
-        public Torre(Cor cor, tabuleiro tab) : base(cor, tab)
+    public override string ToString() => "T";
+
+    public override bool[,] MovimentosPossiveis()
+    {
+        var mat = new bool[tab.Linhas, tab.Colunas];
+        int l = posicao.Linha, c = posicao.Coluna;
+        for (int i = -1; i <= 1; i++)
+        for (int j = -1; j <= 1; j++)
         {
-            
-        }
-
-        private bool PodeMover(Posicao pos)
-        {
-            Peca p = tab.peca(pos);
-            return p == null || p.cor != this.cor;
-        }
-        public override bool[,] MovimentosPossiveis()
-        {
-           bool[,] mat = new bool[tab.Linhas, tab.Colunas];
-            Posicao pos = new Posicao(0,0); 
-
-           //norte
-           pos.DefinirValores(posicao.Linha - 1, posicao.Coluna);
-            while (tab.PosicaoValidada(pos) && PodeMover(pos))
+            if (i == 0 && j == 0) continue;
+            if (!(i == 0 || j == 0)) continue;
+            for (int passo = 1; passo <= 7; passo++)
             {
-                mat[pos.Linha, pos.Coluna] = true;
-                if(tab.peca(pos) != null && tab.peca(pos).cor != this.cor)
-                {
-                    break;
-                }
-                pos.Linha--;
+                var alvo = new Posicao(l + i * passo, c + j * passo);
+                if (!tab.PosicaoValidada(alvo)) break;
+                Peca ocupante = tab.peca(alvo);
+                if (ocupante?.cor == cor) break;
+                mat[alvo.Linha, alvo.Coluna] = true;
+                if (ocupante != null) break;
             }
-
-            //leste
-            pos.DefinirValores(posicao.Linha, posicao.Coluna + 1);
-            while (tab.PosicaoValidada(pos) && PodeMover(pos))
-            {
-                mat[pos.Linha, pos.Coluna] = true;
-                if(tab.peca(pos) != null && tab.peca(pos).cor != this.cor)
-                {
-                    break;
-                }
-                pos.Coluna++;
-            }
-
-
-            //sul
-            pos.DefinirValores(posicao.Linha + 1, posicao.Coluna);
-            while (tab.PosicaoValidada(pos) && PodeMover(pos))
-            {
-                mat[pos.Linha, pos.Coluna] = true;
-                if(tab.peca(pos) != null && tab.peca(pos).cor != this.cor)
-                {
-                    break;
-                }
-                pos.Linha++;
-            }
-
-            //Oeste
-            pos.DefinirValores(posicao.Linha, posicao.Coluna - 1);
-            while (tab.PosicaoValidada(pos) && PodeMover(pos))
-            {
-                mat[pos.Linha, pos.Coluna] = true;
-                if(tab.peca(pos) != null && tab.peca(pos).cor != this.cor)
-                {
-                    break;
-                }
-                pos.Coluna--;
-            }
-
-
-            return mat;
-           
         }
-
-         public override string ToString()
-        {
-            return "T";
-        }
+        return mat;
     }
 }

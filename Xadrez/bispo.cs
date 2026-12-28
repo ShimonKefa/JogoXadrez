@@ -1,59 +1,36 @@
+
+using System;
 using jogoXadrez.Tabuleiro;
 
-namespace jogoXadrez.Xadrez
+namespace jogoXadrez.Xadrez;
+
+public class Bispo : Peca
 {
-    public class Bispo : Peca
+    public Bispo(Cor cor, tabuleiro tab) : base(cor, tab)
     {
-        public Bispo(Cor cor, tabuleiro tab) : base(cor, tab)
+    }
+
+    public override string ToString() => "B";
+
+    public override bool[,] MovimentosPossiveis()
+    {
+        var mat = new bool[tab.Linhas, tab.Colunas];
+        int l = posicao.Linha, c = posicao.Coluna;
+        for (int i = -1; i <= 1; i++)
+        for (int j = -1; j <= 1; j++)
         {
-            
-        }
-                private bool PodeMover(Posicao pos)
-        {
-            Peca p = tab.peca(pos);
-            return p == null || p.cor != this.cor;
-        }
-        public override bool[,] MovimentosPossiveis()
-        {
-           bool[,] mat = new bool[tab.Linhas, tab.Colunas];
-            Posicao pos = new Posicao(0,0); 
-
-            //nordeste
-            pos.DefinirValores(posicao.Linha - 1, posicao.Coluna + 1);
-            if (tab.PosicaoValidada(pos) && PodeMover(pos))
+            if (i == 0 && j == 0) continue;
+            if (!(Math.Abs(i) == Math.Abs(j))) continue;
+            for (int passo = 1; passo <= 7; passo++)
             {
-                mat[pos.Linha, pos.Coluna] = true;
+                var alvo = new Posicao(l + i * passo, c + j * passo);
+                if (!tab.PosicaoValidada(alvo)) break;
+                Peca ocupante = tab.peca(alvo);
+                if (ocupante?.cor == cor) break;
+                mat[alvo.Linha, alvo.Coluna] = true;
+                if (ocupante != null) break;
             }
-
-            //Sudeste
-            pos.DefinirValores(posicao.Linha +1, posicao.Coluna + 1);
-            if (tab.PosicaoValidada(pos) && PodeMover(pos))
-            {
-                mat[pos.Linha, pos.Coluna] = true;
-            }
-
-            //sudoeste
-            pos.DefinirValores(posicao.Linha + 1, posicao.Coluna - 1);
-            if (tab.PosicaoValidada(pos) && PodeMover(pos))
-            {
-                mat[pos.Linha, pos.Coluna] = true;
-            }
-
-            //noroeste
-            pos.DefinirValores(posicao.Linha - 1, posicao.Coluna - 1);
-            if (tab.PosicaoValidada(pos) && PodeMover(pos))
-            {
-                mat[pos.Linha, pos.Coluna] = true;
-            }
-
-            return mat;
-           
         }
-        
-
-        public override string ToString()
-        {
-            return "B";
-        }
+        return mat;
     }
 }

@@ -1,9 +1,9 @@
-using jogoXadrez.Tabuleiro;
-using jogoXadrez.Tela;
-using jogoXadrez.Exceptions;
+
+using System;
 using System.Collections.Generic;
-using System.Net.Http.Headers;
-using System.Data.SqlTypes;
+using jogoXadrez.Tabuleiro;
+using jogoXadrez.Exceptions;
+
 namespace jogoXadrez.Xadrez
 {
     public class PartidaXadrez
@@ -26,19 +26,68 @@ namespace jogoXadrez.Xadrez
             ColocarPecas();
         }
 
+        public Peca VulneravelEnPassant { get; private set; }
+
+        private readonly Stack<(Posicao casa, Peca anterior, Peca original)> historico = new();
+
+        private void moverTorre(int linha, int de, int para, bool desfazer)
+        {
+            Peca torre = tab.RetirarPeca(new Posicao(linha, de));
+            if (desfazer) torre.DecrementaMov();
+            else torre.IncrementaQTDEMov();
+            tab.ColocarPeca(torre, new Posicao(linha, para));
+        }
+
         public Peca execMovimento(Posicao origem, Posicao destino)
         {
-            Peca p = tab.RetirarPeca(origem);
+            Peca p = tab.peca(origem);
+            Posicao casa = destino;
+            if (p is Peao && origem.Coluna != destino.Coluna && tab.peca(destino) == null)
+                casa = new Posicao(origem.Linha, destino.Coluna);
+
+            historico.Push((casa, VulneravelEnPassant, p));
+            tab.RetirarPeca(origem);
+            Peca capturada = tab.RetirarPeca(casa);
+            if (capturada != null) Capturadas.Add(capturada);
             p.IncrementaQTDEMov();
-            //tab.RetirarPeca(destino);
-            Peca pCap = tab.RetirarPeca(destino);
-            tab.ColocarPeca(p, destino);
-            if(pCap != null)
+            int deslocamento = destino.Coluna - origem.Coluna;
+            if (p is Rei && Math.Abs(deslocamento) == 2)
+                moverTorre(origem.Linha, deslocamento > 0 ? 7 : 0, deslocamento > 0 ? 5 : 3, false);
+
+            VulneravelEnPassant = p is Peao && Math.Abs(destino.Linha - origem.Linha) == 2 ? p : null;
+            if (p is Peao && (destino.Linha == 0 || destino.Linha == 7))
             {
-                Capturadas.Add(pCap);
+                Pecas.Remove(p);
+                p = new Rainha(p.cor, tab);
+                Pecas.Add(p);
             }
-            return pCap;
+            tab.ColocarPeca(p, destino);
+            return capturada;
         }
+
+        public void desfazMoviento(Posicao origem, Posicao destino, Peca pCap)
+        {
+            var estado = historico.Pop();
+            VulneravelEnPassant = estado.anterior;
+            Peca p = tab.RetirarPeca(destino);
+            if (p != estado.original)
+            {
+                Pecas.Remove(p);
+                p = estado.original;
+                Pecas.Add(p);
+            }
+            int deslocamento = destino.Coluna - origem.Coluna;
+            if (p is Rei && Math.Abs(deslocamento) == 2)
+                moverTorre(origem.Linha, deslocamento > 0 ? 5 : 3, deslocamento > 0 ? 7 : 0, true);
+            p.DecrementaMov();
+            tab.ColocarPeca(p, origem);
+            if (pCap != null)
+            {
+                tab.ColocarPeca(pCap, estado.casa);
+                Capturadas.Remove(pCap);
+            }
+        }
+
         public void ValidarPosOrigem(Posicao pos)
         {
             if(tab.peca(pos) == null)
@@ -47,7 +96,7 @@ namespace jogoXadrez.Xadrez
             }
             if(JogadorAtual != tab.peca(pos).cor)
             {
-                throw new tabsException("A peça escolida não é sua");
+                throw new tabsException("A peça escolhida não é sua");
             }
             if (!tab.peca(pos).existeMovimentosPossiveis())
             {
@@ -56,7 +105,7 @@ namespace jogoXadrez.Xadrez
         }
         public void ValidarPosDestino(Posicao destino, Posicao origem)
         {
-            if (!tab.peca(origem).podeMoverPara(destino))
+            if (tab.peca(destino) is Rei || !tab.peca(origem).podeMoverPara(destino))
             {
                 throw new tabsException("Movimentos inválidos");
             }
@@ -71,15 +120,9 @@ namespace jogoXadrez.Xadrez
                 desfazMoviento(origem, destino, pCap);  
                 throw new tabsException("você se colocou em Xeque");
             }
-            if (EstaEmXeque(adversaria(JogadorAtual)))
-            {
-                Xeque = true;
-            }
-            else
-            {
-                Xeque = false;
-            }
-            if (TesteXequeMate(adversaria(JogadorAtual)))
+            historico.Pop(); // Movimento confirmado
+            Xeque = EstaEmXeque(adversaria(JogadorAtual));
+            if (Xeque && TesteXequeMate(adversaria(JogadorAtual)))
             {
                 Terminada = true;
             }
@@ -91,18 +134,6 @@ namespace jogoXadrez.Xadrez
             
 
         }
-        public void desfazMoviento(Posicao origem, Posicao destino, Peca pCap)
-        {
-           Peca p = tab.RetirarPeca(destino);
-           p.DecrementaMov();
-           if(pCap != null)
-            {
-                tab.ColocarPeca(pCap, destino);
-                Capturadas.Remove(pCap);    
-            }
-            tab.ColocarPeca(p, origem);
-        }
-
         private void mudaJogador()
         {
             if(JogadorAtual == Cor.Branco)
@@ -169,23 +200,44 @@ namespace jogoXadrez.Xadrez
             }
             return null;
         }
-        public bool EstaEmXeque(Cor cor )
+        // Ataques do rei e do peão são independentes de roque e avanço.
+        private bool Atacada(int l, int c, Cor defesa)
         {
-            Peca r = rei(cor);
-            if(r == null)
+            foreach (Peca p in pecasAtivas(adversaria(defesa)))
             {
-                 throw new tabsException("Não tem rei da cor " + cor + " no tabuleiro!");
-            }
-            foreach(Peca x in pecasAtivas(adversaria(cor)))
-            {
-                bool[,] mat = x.MovimentosPossiveis();
-                if(mat[r.posicao.Linha, r.posicao.Coluna])
+                int dl = l - p.posicao.Linha;
+                int dc = Math.Abs(c - p.posicao.Coluna);
+                if (p is Rei)
                 {
-                    return true;
+                    if (Math.Max(Math.Abs(dl), dc) == 1) return true;
                 }
+                else if (p is Peao)
+                {
+                    if (dc == 1 && dl == (p.cor == Cor.Branco ? -1 : 1)) return true;
+                }
+                else if (p.MovimentosPossiveis()[l, c]) return true;
             }
             return false;
         }
+
+        public bool PodeRocar(Rei r, int lado)
+        {
+            int l = r.cor == Cor.Branco ? 7 : 0;
+            if (r.QtdeMov != 0 || r.posicao.Linha != l || r.posicao.Coluna != 4) return false;
+            int canto = lado > 0 ? 7 : 0;
+            if (tab.p(l, canto) is not Torre t || t.cor != r.cor || t.QtdeMov != 0) return false;
+            for (int c = 4 + lado; c != canto; c += lado)
+                if (tab.p(l, c) != null) return false;
+            return !Atacada(l, 4, r.cor) && !Atacada(l, 4 + lado, r.cor)
+                && !Atacada(l, 4 + 2 * lado, r.cor);
+        }
+
+        public bool EstaEmXeque(Cor cor)
+        {
+            Peca r = rei(cor) ?? throw new tabsException("Rei ausente no tabuleiro.");
+            return Atacada(r.posicao.Linha, r.posicao.Coluna, cor);
+        }
+
         public bool TesteXequeMate(Cor cor)
         {
             if (!EstaEmXeque(cor))
@@ -219,22 +271,22 @@ namespace jogoXadrez.Xadrez
 
         private void ColocarPecas()
         {
-              // Peças brancas
-            colocarNovaPeca('c', 1, new Torre(Cor.Branco, tab));
-            colocarNovaPeca('c', 2, new Torre(Cor.Branco, tab));
-            colocarNovaPeca('d', 2, new Torre(Cor.Branco, tab));
-            colocarNovaPeca('e', 2, new Torre(Cor.Branco, tab));
-            colocarNovaPeca('e', 1, new Torre(Cor.Branco, tab));
-            colocarNovaPeca('d', 1, new Rei(Cor.Branco, tab));
-
-            // Peças pretas
-            colocarNovaPeca('c', 7, new Torre(Cor.Preto, tab));
-            colocarNovaPeca('c', 8, new Torre(Cor.Preto, tab));
-            colocarNovaPeca('d', 7, new Torre(Cor.Preto, tab));
-            colocarNovaPeca('e', 7, new Torre(Cor.Preto, tab));
-            colocarNovaPeca('e', 8, new Torre(Cor.Preto, tab));
-            colocarNovaPeca('d', 8, new Rei(Cor.Preto, tab));
+            foreach (Cor cor in new[] { Cor.Branco, Cor.Preto })
+            {
+                int linha = cor == Cor.Branco ? 1 : 8;
+                int peoes = cor == Cor.Branco ? 2 : 7;
+                Peca[] fundo = {
+                    new Torre(cor, tab), new Cavalo(cor, tab), new Bispo(cor, tab),
+                    new Rainha(cor, tab), new Rei(cor, tab, this), new Bispo(cor, tab),
+                    new Cavalo(cor, tab), new Torre(cor, tab)
+                };
+                for (int i = 0; i < 8; i++)
+                {
+                    char coluna = (char)('a' + i);
+                    colocarNovaPeca(coluna, linha, fundo[i]);
+                    colocarNovaPeca(coluna, peoes, new Peao(cor, tab, this));
+                }
+            }
         }
-
     }
 }

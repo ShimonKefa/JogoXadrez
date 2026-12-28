@@ -31,7 +31,7 @@ namespace jogoXadrez.Tabuleiro
         {
             if (existePeca(Pos))
             {
-                System.Console.WriteLine("já existe peça nessa posição");
+                throw new tabsException("Já existe peça nessa posição.");
             }
             pecas[Pos.Linha, Pos.Coluna] = p;
             p.posicao = Pos;
